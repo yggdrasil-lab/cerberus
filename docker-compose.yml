@@ -436,6 +436,15 @@ services:
         condition: any
         delay: 5s
         window: 120s
+      update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+        monitor: 30s
+        delay: 10s
+      rollback_config:
+        parallelism: 1
+        order: start-first
       labels:
         - "traefik.enable=true"
         - "traefik.http.routers.authentik.rule=Host(`id.${DOMAIN_NAME}`)"
@@ -507,6 +516,15 @@ services:
         condition: any
         delay: 5s
         window: 120s
+      update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+        monitor: 30s
+        delay: 10s
+      rollback_config:
+        parallelism: 1
+        order: start-first
 
   authentik-ldap:
     image: ghcr.io/goauthentik/ldap:2026.8.1
@@ -547,6 +565,15 @@ services:
         condition: any
         delay: 5s
         window: 120s
+      update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+        monitor: 30s
+        delay: 10s
+      rollback_config:
+        parallelism: 1
+        order: start-first
 
 volumes:
   postgres_data:
