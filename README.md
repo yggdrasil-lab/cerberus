@@ -1,36 +1,38 @@
-# Cerberus — Identity, SSO & Secrets
+# Cerberus - Identity, SSO & Secrets
 
-The gatekeeper stack for Yggdrasil. Identity and SSO via Authelia (current) and Authentik (incoming, Google OIDC), with LLDAP user directory and Vaultwarden password management. All services sit behind Traefik forward-auth middleware.
+The gatekeeper stack for Yggdrasil. Canonical identity, SSO (OIDC and Embedded Outpost Traefik forward-auth), and directory services run via Authentik, with Vaultwarden for password management. Legacy Authelia and LLDAP services remain deployed temporarily pending Auth Migration completion.
 
 ```mermaid
 flowchart LR
     User --> Traefik
-    Traefik --> Authelia
-    Authelia --> LLDAP[(LLDAP)]
-    Authelia --> Postgres[(authelia-postgres)]
-    Authelia --> Redis[(Redis)]
-    User --> Vaultwarden
-    User --> Authentik
-    Authentik --> AuthentikPostgres[(authentik-postgres)]
+    Traefik --> AuthentikServer[authentik-server]
+    AuthentikServer --> AuthentikPostgres[(authentik-postgres)]
+    AuthentikWorker[authentik-worker] --> AuthentikPostgres
+    AuthentikLDAP[authentik-ldap] --> AuthentikServer
+    Traefik --> Vaultwarden[vaultwarden]
+    Traefik -. legacy .-> Authelia[authelia]
+    Authelia --> LLDAP[(lldap)]
+    Authelia --> AutheliaPostgres[(authelia-postgres)]
+    Authelia --> AutheliaRedis[(authelia-redis)]
 ```
 
 ## Services
 
 | Service | Role |
 |---|---|
-| Authelia | SSO identity provider with 2FA |
-| LLDAP | Lightweight LDAP user directory |
-| Vaultwarden | Bitwarden-compatible password manager |
-| PostgreSQL | Persistent storage (preferences, OIDC tokens) |
-| Redis | Session cache |
-| Authentik server | Identity provider (Google OIDC) |
-| Authentik worker | Background task processing |
-| Authentik PostgreSQL | Authentik database |
-| lldap-backup / vaultwarden-backup / authentik-backup | Nightly backups to /mnt/storage/backups (pushed off-host by Charon) |
+| authentik-server | Canonical SSO identity provider (OIDC and Embedded Outpost Traefik forward-auth) |
+| authentik-worker | Authentik background task processing |
+| authentik-ldap | Authentik LDAP outpost for directory integration |
+| authentik-postgres | Authentik PostgreSQL database |
+| vaultwarden | Bitwarden-compatible password manager (Muspelheim) |
+| authelia | Legacy SSO identity provider (temporary, pending Auth Migration completion) |
+| lldap | Legacy lightweight LDAP user directory (temporary, pending Auth Migration completion) |
+| authelia-postgres | Legacy Authelia PostgreSQL database (temporary, pending Auth Migration completion) |
+| authelia-redis | Legacy Authelia Redis session cache (temporary, pending Auth Migration completion) |
 
 ## Deploy
 
-```
+```bash
 DOCKER_HOST=ssh://gaia docker stack deploy -c docker-compose.yml cerberus
 ```
 
@@ -38,4 +40,4 @@ CI/CD runs via GitHub Actions on a self-hosted runner.
 
 ## Documentation
 
-Full architecture, backup strategy, volume layout, and OIDC client configuration: [Cerberus Stack](https://github.com/yggdrasil-lab/cerberus/blob/main/docs/Cerberus%20Stack.md) in the vault.
+Full architecture, backup strategy, volume layout, and OIDC client configuration: see [Cerberus Stack](../../second-brain/Areas/90-Infrastructure/Cerberus/Cerberus%20Stack.md) in the vault (`Areas/90-Infrastructure/Cerberus/Cerberus Stack.md`).
